@@ -95,7 +95,6 @@ def get_emoji_regexp():
         # matched first
         emojis = sorted(unicode_codes.EMOJI_UNICODE.values(), key=len,
                         reverse=True)
-        pattern = u'(' + u'|'.join(re.escape(u) for u in emojis) + u')'
         _EMOJI_REGEXP = re.compile(pattern)
     return _EMOJI_REGEXP
 
