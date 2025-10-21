@@ -45,17 +45,31 @@ def emojize(string, use_aliases=False, delimiters=(_DEFAULT_DELIMITER,_DEFAULT_D
     """
     pattern = re.compile(u'(%s[a-zA-Z0-9\\+\\-_&.ô’Åéãíç()!#*]+%s)' % delimiters)
     def replace(match):
-        mg = match.group(1).replace(delimiters[0], _DEFAULT_DELIMITER).replace(delimiters[1], _DEFAULT_DELIMITER)
-        if use_aliases:
-            emj = unicode_codes.EMOJI_ALIAS_UNICODE.get(mg, mg)
+        """TODO: Implement this function"""
+        mg = match.group(1)  # Get the full match including delimiters
+        # Remove delimiters to get just the emoji name
+        emoji_name = mg[len(delimiters[0]):-len(delimiters[1])]
+    
+        # Choose the appropriate dictionary based on use_aliases
+        codes_dict = unicode_codes.UNICODE_EMOJI_ALIAS if use_aliases else unicode_codes.UNICODE_EMOJI
+    
+        # Look up the emoji name in the dictionary
+        if emoji_name in codes_dict:
+            emoji_unicode = codes_dict[emoji_name]
+        
+            # Handle variant parameter
+            if variant == "text_type":
+                # Add text presentation selector (VS-15)
+                emoji_unicode += u'\ufe0e'
+            elif variant == "emoji_type":
+                # Add emoji presentation selector (VS-16)
+                emoji_unicode += u'\ufe0f'
+            # For variant=None or "base", return as-is
+        
+            return emoji_unicode
         else:
-            emj = unicode_codes.EMOJI_UNICODE.get(mg, mg)
-        if variant==None:
-            return emj
-        elif variant=="text_type":
-            return emj+u'\uFE0E'
-        elif variant=="emoji_type":
-            return emj+u'\uFE0F'
+            # If emoji not found, return original text
+            return mg
     return pattern.sub(replace, string)
 
 
