@@ -46,16 +46,8 @@ def emojize(string, use_aliases=False, delimiters=(_DEFAULT_DELIMITER,_DEFAULT_D
     pattern = re.compile(u'(%s[a-zA-Z0-9\\+\\-_&.ô’Åéãíç()!#*]+%s)' % delimiters)
     def replace(match):
         mg = match.group(1).replace(delimiters[0], _DEFAULT_DELIMITER).replace(delimiters[1], _DEFAULT_DELIMITER)
-        if use_aliases:
-            emj = unicode_codes.EMOJI_ALIAS_UNICODE.get(mg, mg)
-        else:
-            emj = unicode_codes.EMOJI_UNICODE.get(mg, mg)
         if variant==None:
             return emj
-        elif variant=="text_type":
-            return emj+u'\uFE0E'
-        elif variant=="emoji_type":
-            return emj+u'\uFE0F'
     return pattern.sub(replace, string)
 
 
