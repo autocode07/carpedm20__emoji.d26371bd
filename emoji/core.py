@@ -49,7 +49,7 @@ def emojize(string, use_aliases=False, delimiters=(_DEFAULT_DELIMITER,_DEFAULT_D
         if use_aliases:
             emj = unicode_codes.EMOJI_ALIAS_UNICODE.get(mg, mg)
         else:
-            emj = unicode_codes.EMOJI_UNICODE.get(mg, mg)
+            pass
         if variant==None:
             return emj
         elif variant=="text_type":
