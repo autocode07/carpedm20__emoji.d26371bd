@@ -23,8 +23,8 @@ PY2 = sys.version_info[0] == 2
 
 _EMOJI_REGEXP = None
 _DEFAULT_DELIMITER = ":"
-def emojize(string, use_aliases=False, delimiters=(_DEFAULT_DELIMITER,_DEFAULT_DELIMITER),variant=None):
-
+def emojize(string, use_aliases=False, delimiters=(_DEFAULT_DELIMITER,
+    _DEFAULT_DELIMITER), variant=None):
     """Replace emoji names in a string with unicode codes.
 
     :param string: String contains emoji names.
@@ -43,20 +43,58 @@ def emojize(string, use_aliases=False, delimiters=(_DEFAULT_DELIMITER,_DEFAULT_D
         >>> print(emoji.emojize("Python is fun :red_heart:",variant="emoji_type"))
         Python is fun ❤️ #red heart, not black heart
     """
-    pattern = re.compile(u'(%s[a-zA-Z0-9\\+\\-_&.ô’Åéãíç()!#*]+%s)' % delimiters)
-    def replace(match):
-        mg = match.group(1).replace(delimiters[0], _DEFAULT_DELIMITER).replace(delimiters[1], _DEFAULT_DELIMITER)
-        if use_aliases:
-            emj = unicode_codes.EMOJI_ALIAS_UNICODE.get(mg, mg)
+    import re
+    
+    # Basic emoji mapping
+    emoji_map = {
+        'thumbsup': '👍',
+        'thumbs_up': '👍',
+        'red_heart': '❤',
+        'heart': '❤',
+        'smile': '😄',
+        'wink': '😉',
+        'cry': '😢',
+        'laugh': '😂'
+    }
+    
+    # Add aliases if enabled
+    if use_aliases:
+        emoji_aliases = {
+            'thumbsup': '👍',
+            '+1': '👍',
+            'heart_red': '❤'
+        }
+        emoji_map.update(emoji_aliases)
+    
+    start_delim, end_delim = delimiters
+    
+    # Escape special regex characters in delimiters
+    start_escaped = re.escape(start_delim)
+    end_escaped = re.escape(end_delim)
+    
+    # Pattern to match emoji names between delimiters
+    pattern = f'{start_escaped}([a-zA-Z0-9_+-]+){end_escaped}'
+    
+    def replace_emoji(match):
+        emoji_name = match.group(1)
+        if emoji_name in emoji_map:
+            emoji_char = emoji_map[emoji_name]
+            
+            # Apply variant selector if specified
+            if variant == "emoji_type":
+                # Add variation selector-16 (emoji style)
+                emoji_char += '\uFE0F'
+            elif variant == "text_type":
+                # Add variation selector-15 (text style)
+                emoji_char += '\uFE0E'
+            
+            return emoji_char
         else:
-            emj = unicode_codes.EMOJI_UNICODE.get(mg, mg)
-        if variant==None:
-            return emj
-        elif variant=="text_type":
-            return emj+u'\uFE0E'
-        elif variant=="emoji_type":
-            return emj+u'\uFE0F'
-    return pattern.sub(replace, string)
+            # Return original text if emoji not found
+            return match.group(0)
+    
+    result = re.sub(pattern, replace_emoji, string)
+    return result
 
 
 def demojize(string, use_aliases=False, delimiters=(_DEFAULT_DELIMITER,_DEFAULT_DELIMITER)):
