@@ -82,22 +82,31 @@ def demojize(string, use_aliases=False, delimiters=(_DEFAULT_DELIMITER,_DEFAULT_
     return re.sub(u'\ufe0f','',(get_emoji_regexp().sub(replace, string)))
 
 
-def get_emoji_regexp():
+import re
+import emoji
 
+_emoji_regexp = None
+
+def get_emoji_regexp():
     """Returns compiled regular expression that matches emojis defined in
     ``emoji.UNICODE_EMOJI_ALIAS``. The regular expression is only compiled once.
     """
-
-    global _EMOJI_REGEXP
-    # Build emoji regexp once
-    if _EMOJI_REGEXP is None:
-        # Sort emojis by length to make sure multi-character emojis are
-        # matched first
-        emojis = sorted(unicode_codes.EMOJI_UNICODE.values(), key=len,
-                        reverse=True)
-        pattern = u'(' + u'|'.join(re.escape(u) for u in emojis) + u')'
-        _EMOJI_REGEXP = re.compile(pattern)
-    return _EMOJI_REGEXP
+    global _emoji_regexp
+    
+    if _emoji_regexp is None:
+        # Get all emoji characters from UNICODE_EMOJI_ALIAS
+        emoji_chars = list(emoji.UNICODE_EMOJI_ALIAS.keys())
+        
+        # Sort by length (descending) to match longer sequences first
+        emoji_chars.sort(key=len, reverse=True)
+        
+        # Escape each emoji for regex and join with OR operator
+        emoji_pattern = '|'.join(re.escape(char) for char in emoji_chars)
+        
+        # Compile the regex
+        _emoji_regexp = re.compile(emoji_pattern)
+    
+    return _emoji_regexp
 
 
 def emoji_lis(string):
